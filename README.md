@@ -11,6 +11,17 @@ https://github.com/user-attachments/assets/f3c52a7a-5bfd-454f-aa0b-cc4489d0782d
 
 https://github.com/user-attachments/assets/34b452d1-102b-433a-a516-693cfd9b5746
 
+# Mujoco 仿真
+
+<img src="https://cdn.nlark.com/yuque/0/2026/png/70181844/1784435661994-768f6c0f-9c14-41d5-8446-570beb3a4438.png" width="521.4000244140625" title="" crop="0,0,1,1" id="u06d75524" class="ne-image">
+
+
+<img src="https://cdn.nlark.com/yuque/0/2026/png/70181844/1784715992887-3c43443a-6d47-4b8e-a396-e69258b6c3b4.png" width="1331.1111463735142" title="" crop="0,0,1,1" id="u86d6a39c" class="ne-image">
+
+
+
+<img src="https://cdn.nlark.com/yuque/0/2026/png/70181844/1784716015110-163905c8-6ffc-460c-88c1-4c05138ae74f.png" width="1313.3333681247861" title="" crop="0,0,1,1" id="uea1e51dd" class="ne-image">
+
 
 # 网球拾取机器人 ROS2 算法包说明
 本文档面向具备 ROS2 基础的客户或集成工程师，说明 `TennisRobot-Algorithm` 工作区中与实机算法相关的 ROS2 包、启动入口、主要话题和常用配置位置。
