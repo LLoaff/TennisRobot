@@ -33,7 +33,5 @@ desktop.ini
 .vscode/
 
 # Simulation/MuJoCo artifacts
-src/mujoco_simulate/
-src/ball_detect_x86/
 
 MUJOCO_LOG.TXT

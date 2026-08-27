@@ -1,0 +1,822 @@
+<mujoco model="tennisCar_description">
+  <compiler angle="radian" meshdir="meshes/"/>
+  <include file="enviroment.xml"/>
+  <include file="ball.xml"/>
+  <visual>
+    <map znear="0.001" zfar="50"/>
+  </visual>
+
+  <default>
+    <default class="visualgeom">
+      <geom material="visualgeom" condim="1" contype="0" conaffinity="0" />
+    </default>
+  </default>
+
+  <asset>
+    <mesh name="base_link" file="base_link.stl"/>
+    <mesh name="left_link" file="left_link.stl"/>
+    <mesh name="right_link" file="right_link.stl"/>
+    <mesh name="lidar_link" file="lidar_link.stl"/>
+    <mesh name="camera_link" file="camera_link.stl"/>
+    <mesh name="ball_link" file="ball_link.stl"/>
+    <texture name="texplane" type="2d" builtin="checker" 
+         rgb1="0.1 0.2 0.3" rgb2="0.2 0.3 0.4" 
+         width="300" height="300" />
+    <material name="matplane" reflectance="0.2" 
+          texture="texplane" texrepeat="5 5" texuniform="true" />
+    <material name="visualgeom" rgba="0.5 0.9 0.2 1" />
+  </asset>
+
+  <worldbody>
+    <light directional="true" diffuse="0.6 0.6 0.7" specular="0.1 0.1 0.1" pos="0 0 5.0" dir="0 0 -1" castshadow="false" />
+    <light directional="true" diffuse="0.6 0.6 0.7" specular="0.1 0.1 0.1" pos="0 0 4" dir="0 0 -1" />
+    <!-- <geom name="ground" type="plane" pos="0 0 0" size="100 100 0.001" quat="1 0 0 0" material="matplane" condim="3" conaffinity="15" friction="0.8 0.8 0.5" solref="0.02 1" solimp="0.95 0.95 0.001"/> -->
+    <camera name="fixed" pos="0 -3.0 0.8296554229594946" xyaxes="1 0 0 0 0 1" />
+    <camera name="track" mode="trackcom" pos="0 -3.0 0.8296554229594946" xyaxes="1 0 0 0 0 1" />
+    <body name="root" pos="0 0 0.055" quat="1 0 0 0">
+      <freejoint name="root"/>
+      <site name="imu_site" pos="0 0 0"/>
+      <inertial pos="0 0 -0.00725" mass="1.4024" diaginertia="0.0056713 0.02261 0.028232"/>
+      <geom type="mesh" mesh="base_link" contype="1" conaffinity="1" group="1" density="0" rgba="0.3 0.2 0.6 1" />
+      <geom type="mesh" rgba="0.3 0.2 0.6 1" mesh="base_link"/>
+      
+       <body name="lidar_link" pos="0 0 0.09">
+        <!-- <geom pos="0 0 0.0" type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="lidar_link" contype="1" conaffinity="0" density="0" group="1"/> -->
+        <geom type="mesh" mesh="lidar_link" rgba="0.79216 0.81961 0.93333 1" contype="0" conaffinity="0" density="0" group="1"/>
+
+         <replicate count="360" euler="0 0 0.01745" offset="0.0 0.0 0.0">
+          <site name="lidar" pos="0.1 0 0" zaxis="1 0 0" size="0.001 0.001 0.001" rgba="0.8 0.2 0.2 1"/>
+        </replicate> 
+      </body>
+
+      <body name="camera_link" pos="0.125 0 0.0445">
+        <geom pos="0 0 0" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="camera_link"/>
+        <!-- <geom pos="0 0 0" quat="1 0 0 0" type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="camera_link"/> -->
+        <camera name="car_front_cam" fovy="45" resolution="640 480" euler="1.5708 -1.5708 0"/>
+      </body> 
+
+       <body name="ball_link" pos="0.2125 0 -0.038">
+        <joint name="ball_joint" type="ball" damping="0.001"/>
+        <geom pos="0 0 0" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="ball_link"/>
+        <geom pos="0 0 0" quat="1 0 0 0" type="sphere" size="0.0075" rgba="0.79216 0.81961 0.93333 1" friction="0.1 0.001 0.0001" solref="0.02 1"/>
+      </body>
+    
+      <body name="left_link" pos="-0.16 0.13 0.0">
+        <inertial pos="0 0 0" quat="0.707107 0 0 0.707107" mass="1.2" diaginertia="0.00010795 5.5429e-05 5.5429e-05"/>
+        <joint name="left_joint" pos="0 0 0" axis="0 1 0" damping="0.02" armature="0.001"/>
+        <geom type="mesh" contype="0" conaffinity="0" group="0" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="left_link"/>
+        <geom name="left_wheel_collision" type="cylinder" size="0.0475 0.00675" euler="1.57079632679 0 0" friction="1.0 0.002 0.0001" solref="0.02 1" solimp="0.9 0.95 0.001"/>
+      </body>
+
+      <body name="right_link" pos="-0.16 -0.13 0.0">
+        <inertial pos="0 0 0" quat="0.707107 0 0 0.707107" mass="1.2" diaginertia="0.00010795 5.5429e-05 5.5429e-05"/>
+        <joint name="right_joint" pos="0 0 0" axis="0 1 0" damping="0.02" armature="0.001"/>
+        <geom type="mesh" contype="0" conaffinity="0" group="0" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_link" friction="0.5 0.5 0.2" />
+        <geom name="right_wheel_collision" type="cylinder" size="0.0475 0.00675" euler="1.57079632679 0 0" friction="1.0 0.002 0.0001" solref="0.02 1" solimp="0.9 0.95 0.001"/>
+      </body>
+    </body> 
+    
+  </worldbody>
+  <!-- <contact>
+    <exclude body1="root" body2="left_link" />
+    <exclude body1="root" body2="right_link" />
+  </contact> -->
+
+  <!-- <keyframe>
+    <key name="init_pose" 
+         qpos="0 0 0.05  1 0 0 0 " />
+  </keyframe>  -->
+
+  <actuator>
+    <velocity name="left_ctrl" joint="left_joint" kv="1" ctrlrange="-80 80" ctrllimited="true"/>
+    <velocity name="right_ctrl" joint="right_joint" kv="1" ctrlrange="-80 80" ctrllimited="true"/>
+  </actuator> 
+
+  <sensor>
+    <jointvel name="left_wheel_vel" joint="left_joint"/>
+    <jointvel name="right_wheel_vel" joint="right_joint"/>
+
+    <accelerometer name="imu_acc" site="imu_site"/>
+    <gyro name="imu_gyro" site="imu_site"/>
+
+    <rangefinder name="lidar000" site="lidar000"/>
+
+    <rangefinder name="lidar001" site="lidar001"/>
+
+    <rangefinder name="lidar002" site="lidar002"/>
+
+    <rangefinder name="lidar003" site="lidar003"/>
+
+    <rangefinder name="lidar004" site="lidar004"/>
+
+    <rangefinder name="lidar005" site="lidar005"/>
+
+    <rangefinder name="lidar006" site="lidar006"/>
+
+    <rangefinder name="lidar007" site="lidar007"/>
+
+    <rangefinder name="lidar008" site="lidar008"/>
+
+    <rangefinder name="lidar009" site="lidar009"/>
+
+    <rangefinder name="lidar010" site="lidar010"/>
+
+    <rangefinder name="lidar011" site="lidar011"/>
+
+    <rangefinder name="lidar012" site="lidar012"/>
+
+    <rangefinder name="lidar013" site="lidar013"/>
+
+    <rangefinder name="lidar014" site="lidar014"/>
+
+    <rangefinder name="lidar015" site="lidar015"/>
+
+    <rangefinder name="lidar016" site="lidar016"/>
+
+    <rangefinder name="lidar017" site="lidar017"/>
+
+    <rangefinder name="lidar018" site="lidar018"/>
+
+    <rangefinder name="lidar019" site="lidar019"/>
+
+    <rangefinder name="lidar020" site="lidar020"/>
+
+    <rangefinder name="lidar021" site="lidar021"/>
+
+    <rangefinder name="lidar022" site="lidar022"/>
+
+    <rangefinder name="lidar023" site="lidar023"/>
+
+    <rangefinder name="lidar024" site="lidar024"/>
+
+    <rangefinder name="lidar025" site="lidar025"/>
+
+    <rangefinder name="lidar026" site="lidar026"/>
+
+    <rangefinder name="lidar027" site="lidar027"/>
+
+    <rangefinder name="lidar028" site="lidar028"/>
+
+    <rangefinder name="lidar029" site="lidar029"/>
+
+    <rangefinder name="lidar030" site="lidar030"/>
+
+    <rangefinder name="lidar031" site="lidar031"/>
+
+    <rangefinder name="lidar032" site="lidar032"/>
+
+    <rangefinder name="lidar033" site="lidar033"/>
+
+    <rangefinder name="lidar034" site="lidar034"/>
+
+    <rangefinder name="lidar035" site="lidar035"/>
+
+    <rangefinder name="lidar036" site="lidar036"/>
+
+    <rangefinder name="lidar037" site="lidar037"/>
+
+    <rangefinder name="lidar038" site="lidar038"/>
+
+    <rangefinder name="lidar039" site="lidar039"/>
+
+    <rangefinder name="lidar040" site="lidar040"/>
+
+    <rangefinder name="lidar041" site="lidar041"/>
+
+    <rangefinder name="lidar042" site="lidar042"/>
+
+    <rangefinder name="lidar043" site="lidar043"/>
+
+    <rangefinder name="lidar044" site="lidar044"/>
+
+    <rangefinder name="lidar045" site="lidar045"/>
+
+    <rangefinder name="lidar046" site="lidar046"/>
+
+    <rangefinder name="lidar047" site="lidar047"/>
+
+    <rangefinder name="lidar048" site="lidar048"/>
+
+    <rangefinder name="lidar049" site="lidar049"/>
+
+    <rangefinder name="lidar050" site="lidar050"/>
+
+    <rangefinder name="lidar051" site="lidar051"/>
+
+    <rangefinder name="lidar052" site="lidar052"/>
+
+    <rangefinder name="lidar053" site="lidar053"/>
+
+    <rangefinder name="lidar054" site="lidar054"/>
+
+    <rangefinder name="lidar055" site="lidar055"/>
+
+    <rangefinder name="lidar056" site="lidar056"/>
+
+    <rangefinder name="lidar057" site="lidar057"/>
+
+    <rangefinder name="lidar058" site="lidar058"/>
+
+    <rangefinder name="lidar059" site="lidar059"/>
+
+    <rangefinder name="lidar060" site="lidar060"/>
+
+    <rangefinder name="lidar061" site="lidar061"/>
+
+    <rangefinder name="lidar062" site="lidar062"/>
+
+    <rangefinder name="lidar063" site="lidar063"/>
+
+    <rangefinder name="lidar064" site="lidar064"/>
+
+    <rangefinder name="lidar065" site="lidar065"/>
+
+    <rangefinder name="lidar066" site="lidar066"/>
+
+    <rangefinder name="lidar067" site="lidar067"/>
+
+    <rangefinder name="lidar068" site="lidar068"/>
+
+    <rangefinder name="lidar069" site="lidar069"/>
+
+    <rangefinder name="lidar070" site="lidar070"/>
+
+    <rangefinder name="lidar071" site="lidar071"/>
+
+    <rangefinder name="lidar072" site="lidar072"/>
+
+    <rangefinder name="lidar073" site="lidar073"/>
+
+    <rangefinder name="lidar074" site="lidar074"/>
+
+    <rangefinder name="lidar075" site="lidar075"/>
+
+    <rangefinder name="lidar076" site="lidar076"/>
+
+    <rangefinder name="lidar077" site="lidar077"/>
+
+    <rangefinder name="lidar078" site="lidar078"/>
+
+    <rangefinder name="lidar079" site="lidar079"/>
+
+    <rangefinder name="lidar080" site="lidar080"/>
+
+    <rangefinder name="lidar081" site="lidar081"/>
+
+    <rangefinder name="lidar082" site="lidar082"/>
+
+    <rangefinder name="lidar083" site="lidar083"/>
+
+    <rangefinder name="lidar084" site="lidar084"/>
+
+    <rangefinder name="lidar085" site="lidar085"/>
+
+    <rangefinder name="lidar086" site="lidar086"/>
+
+    <rangefinder name="lidar087" site="lidar087"/>
+
+    <rangefinder name="lidar088" site="lidar088"/>
+
+    <rangefinder name="lidar089" site="lidar089"/>
+
+    <rangefinder name="lidar090" site="lidar090"/>
+
+    <rangefinder name="lidar091" site="lidar091"/>
+
+    <rangefinder name="lidar092" site="lidar092"/>
+
+    <rangefinder name="lidar093" site="lidar093"/>
+
+    <rangefinder name="lidar094" site="lidar094"/>
+
+    <rangefinder name="lidar095" site="lidar095"/>
+
+    <rangefinder name="lidar096" site="lidar096"/>
+
+    <rangefinder name="lidar097" site="lidar097"/>
+
+    <rangefinder name="lidar098" site="lidar098"/>
+
+    <rangefinder name="lidar099" site="lidar099"/>
+
+    <rangefinder name="lidar100" site="lidar100"/>
+
+    <rangefinder name="lidar101" site="lidar101"/>
+
+    <rangefinder name="lidar102" site="lidar102"/>
+
+    <rangefinder name="lidar103" site="lidar103"/>
+
+    <rangefinder name="lidar104" site="lidar104"/>
+
+    <rangefinder name="lidar105" site="lidar105"/>
+
+    <rangefinder name="lidar106" site="lidar106"/>
+
+    <rangefinder name="lidar107" site="lidar107"/>
+
+    <rangefinder name="lidar108" site="lidar108"/>
+
+    <rangefinder name="lidar109" site="lidar109"/>
+
+    <rangefinder name="lidar110" site="lidar110"/>
+
+    <rangefinder name="lidar111" site="lidar111"/>
+
+    <rangefinder name="lidar112" site="lidar112"/>
+
+    <rangefinder name="lidar113" site="lidar113"/>
+
+    <rangefinder name="lidar114" site="lidar114"/>
+
+    <rangefinder name="lidar115" site="lidar115"/>
+
+    <rangefinder name="lidar116" site="lidar116"/>
+
+    <rangefinder name="lidar117" site="lidar117"/>
+
+    <rangefinder name="lidar118" site="lidar118"/>
+
+    <rangefinder name="lidar119" site="lidar119"/>
+
+    <rangefinder name="lidar120" site="lidar120"/>
+
+    <rangefinder name="lidar121" site="lidar121"/>
+
+    <rangefinder name="lidar122" site="lidar122"/>
+
+    <rangefinder name="lidar123" site="lidar123"/>
+
+    <rangefinder name="lidar124" site="lidar124"/>
+
+    <rangefinder name="lidar125" site="lidar125"/>
+
+    <rangefinder name="lidar126" site="lidar126"/>
+
+    <rangefinder name="lidar127" site="lidar127"/>
+
+    <rangefinder name="lidar128" site="lidar128"/>
+
+    <rangefinder name="lidar129" site="lidar129"/>
+
+    <rangefinder name="lidar130" site="lidar130"/>
+
+    <rangefinder name="lidar131" site="lidar131"/>
+
+    <rangefinder name="lidar132" site="lidar132"/>
+
+    <rangefinder name="lidar133" site="lidar133"/>
+
+    <rangefinder name="lidar134" site="lidar134"/>
+
+    <rangefinder name="lidar135" site="lidar135"/>
+
+    <rangefinder name="lidar136" site="lidar136"/>
+
+    <rangefinder name="lidar137" site="lidar137"/>
+
+    <rangefinder name="lidar138" site="lidar138"/>
+
+    <rangefinder name="lidar139" site="lidar139"/>
+
+    <rangefinder name="lidar140" site="lidar140"/>
+
+    <rangefinder name="lidar141" site="lidar141"/>
+
+    <rangefinder name="lidar142" site="lidar142"/>
+
+    <rangefinder name="lidar143" site="lidar143"/>
+
+    <rangefinder name="lidar144" site="lidar144"/>
+
+    <rangefinder name="lidar145" site="lidar145"/>
+
+    <rangefinder name="lidar146" site="lidar146"/>
+
+    <rangefinder name="lidar147" site="lidar147"/>
+
+    <rangefinder name="lidar148" site="lidar148"/>
+
+    <rangefinder name="lidar149" site="lidar149"/>
+
+    <rangefinder name="lidar150" site="lidar150"/>
+
+    <rangefinder name="lidar151" site="lidar151"/>
+
+    <rangefinder name="lidar152" site="lidar152"/>
+
+    <rangefinder name="lidar153" site="lidar153"/>
+
+    <rangefinder name="lidar154" site="lidar154"/>
+
+    <rangefinder name="lidar155" site="lidar155"/>
+
+    <rangefinder name="lidar156" site="lidar156"/>
+
+    <rangefinder name="lidar157" site="lidar157"/>
+
+    <rangefinder name="lidar158" site="lidar158"/>
+
+    <rangefinder name="lidar159" site="lidar159"/>
+
+    <rangefinder name="lidar160" site="lidar160"/>
+
+    <rangefinder name="lidar161" site="lidar161"/>
+
+    <rangefinder name="lidar162" site="lidar162"/>
+
+    <rangefinder name="lidar163" site="lidar163"/>
+
+    <rangefinder name="lidar164" site="lidar164"/>
+
+    <rangefinder name="lidar165" site="lidar165"/>
+
+    <rangefinder name="lidar166" site="lidar166"/>
+
+    <rangefinder name="lidar167" site="lidar167"/>
+
+    <rangefinder name="lidar168" site="lidar168"/>
+
+    <rangefinder name="lidar169" site="lidar169"/>
+
+    <rangefinder name="lidar170" site="lidar170"/>
+
+    <rangefinder name="lidar171" site="lidar171"/>
+
+    <rangefinder name="lidar172" site="lidar172"/>
+
+    <rangefinder name="lidar173" site="lidar173"/>
+
+    <rangefinder name="lidar174" site="lidar174"/>
+
+    <rangefinder name="lidar175" site="lidar175"/>
+
+    <rangefinder name="lidar176" site="lidar176"/>
+
+    <rangefinder name="lidar177" site="lidar177"/>
+
+    <rangefinder name="lidar178" site="lidar178"/>
+
+    <rangefinder name="lidar179" site="lidar179"/>
+
+    <rangefinder name="lidar180" site="lidar180"/>
+
+    <rangefinder name="lidar181" site="lidar181"/>
+
+    <rangefinder name="lidar182" site="lidar182"/>
+
+    <rangefinder name="lidar183" site="lidar183"/>
+
+    <rangefinder name="lidar184" site="lidar184"/>
+
+    <rangefinder name="lidar185" site="lidar185"/>
+
+    <rangefinder name="lidar186" site="lidar186"/>
+
+    <rangefinder name="lidar187" site="lidar187"/>
+
+    <rangefinder name="lidar188" site="lidar188"/>
+
+    <rangefinder name="lidar189" site="lidar189"/>
+
+    <rangefinder name="lidar190" site="lidar190"/>
+
+    <rangefinder name="lidar191" site="lidar191"/>
+
+    <rangefinder name="lidar192" site="lidar192"/>
+
+    <rangefinder name="lidar193" site="lidar193"/>
+
+    <rangefinder name="lidar194" site="lidar194"/>
+
+    <rangefinder name="lidar195" site="lidar195"/>
+
+    <rangefinder name="lidar196" site="lidar196"/>
+
+    <rangefinder name="lidar197" site="lidar197"/>
+
+    <rangefinder name="lidar198" site="lidar198"/>
+
+    <rangefinder name="lidar199" site="lidar199"/>
+
+    <rangefinder name="lidar200" site="lidar200"/>
+
+    <rangefinder name="lidar201" site="lidar201"/>
+
+    <rangefinder name="lidar202" site="lidar202"/>
+
+    <rangefinder name="lidar203" site="lidar203"/>
+
+    <rangefinder name="lidar204" site="lidar204"/>
+
+    <rangefinder name="lidar205" site="lidar205"/>
+
+    <rangefinder name="lidar206" site="lidar206"/>
+
+    <rangefinder name="lidar207" site="lidar207"/>
+
+    <rangefinder name="lidar208" site="lidar208"/>
+
+    <rangefinder name="lidar209" site="lidar209"/>
+
+    <rangefinder name="lidar210" site="lidar210"/>
+
+    <rangefinder name="lidar211" site="lidar211"/>
+
+    <rangefinder name="lidar212" site="lidar212"/>
+
+    <rangefinder name="lidar213" site="lidar213"/>
+
+    <rangefinder name="lidar214" site="lidar214"/>
+
+    <rangefinder name="lidar215" site="lidar215"/>
+
+    <rangefinder name="lidar216" site="lidar216"/>
+
+    <rangefinder name="lidar217" site="lidar217"/>
+
+    <rangefinder name="lidar218" site="lidar218"/>
+
+    <rangefinder name="lidar219" site="lidar219"/>
+
+    <rangefinder name="lidar220" site="lidar220"/>
+
+    <rangefinder name="lidar221" site="lidar221"/>
+
+    <rangefinder name="lidar222" site="lidar222"/>
+
+    <rangefinder name="lidar223" site="lidar223"/>
+
+    <rangefinder name="lidar224" site="lidar224"/>
+
+    <rangefinder name="lidar225" site="lidar225"/>
+
+    <rangefinder name="lidar226" site="lidar226"/>
+
+    <rangefinder name="lidar227" site="lidar227"/>
+
+    <rangefinder name="lidar228" site="lidar228"/>
+
+    <rangefinder name="lidar229" site="lidar229"/>
+
+    <rangefinder name="lidar230" site="lidar230"/>
+
+    <rangefinder name="lidar231" site="lidar231"/>
+
+    <rangefinder name="lidar232" site="lidar232"/>
+
+    <rangefinder name="lidar233" site="lidar233"/>
+
+    <rangefinder name="lidar234" site="lidar234"/>
+
+    <rangefinder name="lidar235" site="lidar235"/>
+
+    <rangefinder name="lidar236" site="lidar236"/>
+
+    <rangefinder name="lidar237" site="lidar237"/>
+
+    <rangefinder name="lidar238" site="lidar238"/>
+
+    <rangefinder name="lidar239" site="lidar239"/>
+
+    <rangefinder name="lidar240" site="lidar240"/>
+
+    <rangefinder name="lidar241" site="lidar241"/>
+
+    <rangefinder name="lidar242" site="lidar242"/>
+
+    <rangefinder name="lidar243" site="lidar243"/>
+
+    <rangefinder name="lidar244" site="lidar244"/>
+
+    <rangefinder name="lidar245" site="lidar245"/>
+
+    <rangefinder name="lidar246" site="lidar246"/>
+
+    <rangefinder name="lidar247" site="lidar247"/>
+
+    <rangefinder name="lidar248" site="lidar248"/>
+
+    <rangefinder name="lidar249" site="lidar249"/>
+
+    <rangefinder name="lidar250" site="lidar250"/>
+
+    <rangefinder name="lidar251" site="lidar251"/>
+
+    <rangefinder name="lidar252" site="lidar252"/>
+
+    <rangefinder name="lidar253" site="lidar253"/>
+
+    <rangefinder name="lidar254" site="lidar254"/>
+
+    <rangefinder name="lidar255" site="lidar255"/>
+
+    <rangefinder name="lidar256" site="lidar256"/>
+
+    <rangefinder name="lidar257" site="lidar257"/>
+
+    <rangefinder name="lidar258" site="lidar258"/>
+
+    <rangefinder name="lidar259" site="lidar259"/>
+
+    <rangefinder name="lidar260" site="lidar260"/>
+
+    <rangefinder name="lidar261" site="lidar261"/>
+
+    <rangefinder name="lidar262" site="lidar262"/>
+
+    <rangefinder name="lidar263" site="lidar263"/>
+
+    <rangefinder name="lidar264" site="lidar264"/>
+
+    <rangefinder name="lidar265" site="lidar265"/>
+
+    <rangefinder name="lidar266" site="lidar266"/>
+
+    <rangefinder name="lidar267" site="lidar267"/>
+
+    <rangefinder name="lidar268" site="lidar268"/>
+
+    <rangefinder name="lidar269" site="lidar269"/>
+
+    <rangefinder name="lidar270" site="lidar270"/>
+
+    <rangefinder name="lidar271" site="lidar271"/>
+
+    <rangefinder name="lidar272" site="lidar272"/>
+
+    <rangefinder name="lidar273" site="lidar273"/>
+
+    <rangefinder name="lidar274" site="lidar274"/>
+
+    <rangefinder name="lidar275" site="lidar275"/>
+
+    <rangefinder name="lidar276" site="lidar276"/>
+
+    <rangefinder name="lidar277" site="lidar277"/>
+
+    <rangefinder name="lidar278" site="lidar278"/>
+
+    <rangefinder name="lidar279" site="lidar279"/>
+
+    <rangefinder name="lidar280" site="lidar280"/>
+
+    <rangefinder name="lidar281" site="lidar281"/>
+
+    <rangefinder name="lidar282" site="lidar282"/>
+
+    <rangefinder name="lidar283" site="lidar283"/>
+
+    <rangefinder name="lidar284" site="lidar284"/>
+
+    <rangefinder name="lidar285" site="lidar285"/>
+
+    <rangefinder name="lidar286" site="lidar286"/>
+
+    <rangefinder name="lidar287" site="lidar287"/>
+
+    <rangefinder name="lidar288" site="lidar288"/>
+
+    <rangefinder name="lidar289" site="lidar289"/>
+
+    <rangefinder name="lidar290" site="lidar290"/>
+
+    <rangefinder name="lidar291" site="lidar291"/>
+
+    <rangefinder name="lidar292" site="lidar292"/>
+
+    <rangefinder name="lidar293" site="lidar293"/>
+
+    <rangefinder name="lidar294" site="lidar294"/>
+
+    <rangefinder name="lidar295" site="lidar295"/>
+
+    <rangefinder name="lidar296" site="lidar296"/>
+
+    <rangefinder name="lidar297" site="lidar297"/>
+
+    <rangefinder name="lidar298" site="lidar298"/>
+
+    <rangefinder name="lidar299" site="lidar299"/>
+
+    <rangefinder name="lidar300" site="lidar300"/>
+
+    <rangefinder name="lidar301" site="lidar301"/>
+
+    <rangefinder name="lidar302" site="lidar302"/>
+
+    <rangefinder name="lidar303" site="lidar303"/>
+
+    <rangefinder name="lidar304" site="lidar304"/>
+
+    <rangefinder name="lidar305" site="lidar305"/>
+
+    <rangefinder name="lidar306" site="lidar306"/>
+
+    <rangefinder name="lidar307" site="lidar307"/>
+
+    <rangefinder name="lidar308" site="lidar308"/>
+
+    <rangefinder name="lidar309" site="lidar309"/>
+
+    <rangefinder name="lidar310" site="lidar310"/>
+
+    <rangefinder name="lidar311" site="lidar311"/>
+
+    <rangefinder name="lidar312" site="lidar312"/>
+
+    <rangefinder name="lidar313" site="lidar313"/>
+
+    <rangefinder name="lidar314" site="lidar314"/>
+
+    <rangefinder name="lidar315" site="lidar315"/>
+
+    <rangefinder name="lidar316" site="lidar316"/>
+
+    <rangefinder name="lidar317" site="lidar317"/>
+
+    <rangefinder name="lidar318" site="lidar318"/>
+
+    <rangefinder name="lidar319" site="lidar319"/>
+
+    <rangefinder name="lidar320" site="lidar320"/>
+
+    <rangefinder name="lidar321" site="lidar321"/>
+
+    <rangefinder name="lidar322" site="lidar322"/>
+
+    <rangefinder name="lidar323" site="lidar323"/>
+
+    <rangefinder name="lidar324" site="lidar324"/>
+
+    <rangefinder name="lidar325" site="lidar325"/>
+
+    <rangefinder name="lidar326" site="lidar326"/>
+
+    <rangefinder name="lidar327" site="lidar327"/>
+
+    <rangefinder name="lidar328" site="lidar328"/>
+
+    <rangefinder name="lidar329" site="lidar329"/>
+
+    <rangefinder name="lidar330" site="lidar330"/>
+
+    <rangefinder name="lidar331" site="lidar331"/>
+
+    <rangefinder name="lidar332" site="lidar332"/>
+
+    <rangefinder name="lidar333" site="lidar333"/>
+
+    <rangefinder name="lidar334" site="lidar334"/>
+
+    <rangefinder name="lidar335" site="lidar335"/>
+
+    <rangefinder name="lidar336" site="lidar336"/>
+
+    <rangefinder name="lidar337" site="lidar337"/>
+
+    <rangefinder name="lidar338" site="lidar338"/>
+
+    <rangefinder name="lidar339" site="lidar339"/>
+
+    <rangefinder name="lidar340" site="lidar340"/>
+
+    <rangefinder name="lidar341" site="lidar341"/>
+
+    <rangefinder name="lidar342" site="lidar342"/>
+
+    <rangefinder name="lidar343" site="lidar343"/>
+
+    <rangefinder name="lidar344" site="lidar344"/>
+
+    <rangefinder name="lidar345" site="lidar345"/>
+
+    <rangefinder name="lidar346" site="lidar346"/>
+
+    <rangefinder name="lidar347" site="lidar347"/>
+
+    <rangefinder name="lidar348" site="lidar348"/>
+
+    <rangefinder name="lidar349" site="lidar349"/>
+
+    <rangefinder name="lidar350" site="lidar350"/>
+
+    <rangefinder name="lidar351" site="lidar351"/>
+
+    <rangefinder name="lidar352" site="lidar352"/>
+
+    <rangefinder name="lidar353" site="lidar353"/>
+
+    <rangefinder name="lidar354" site="lidar354"/>
+
+    <rangefinder name="lidar355" site="lidar355"/>
+
+    <rangefinder name="lidar356" site="lidar356"/>
+
+    <rangefinder name="lidar357" site="lidar357"/>
+
+    <rangefinder name="lidar358" site="lidar358"/>
+
+    <rangefinder name="lidar359" site="lidar359"/>
+  </sensor> 
+</mujoco>

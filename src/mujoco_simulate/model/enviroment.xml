@@ -1,0 +1,400 @@
+<mujoco model="environment">
+
+  <!-- =========================================================
+       网球场资源
+       ========================================================= -->
+  <asset>
+
+    <!-- 天空 -->
+    <texture name="court_sky"
+             type="skybox"
+             builtin="gradient"
+             rgb1="0.35 0.55 0.80"
+             rgb2="0.06 0.10 0.18"
+             width="512"
+             height="3072"/>
+
+    <!-- 场地轻微纹理 -->
+    <texture name="court_texture"
+             type="2d"
+             builtin="checker"
+             rgb1="0.16 0.43 0.29"
+             rgb2="0.14 0.39 0.26"
+             width="512"
+             height="512"/>
+
+    <material name="mat_court"
+              texture="court_texture"
+              texrepeat="16 8"
+              texuniform="true"
+              reflectance="0.03"
+              rgba="1 1 1 1"/>
+
+    <material name="mat_line"
+              rgba="0.95 0.95 0.95 1"
+              reflectance="0.05"/>
+
+    <material name="mat_net"
+              rgba="0.03 0.03 0.03 0.001"/>
+
+    <material name="mat_net_band"
+              rgba="0.95 0.95 0.95 1"/>
+
+    <material name="mat_post"
+              rgba="0.10 0.10 0.12 1"
+              reflectance="0.15"/>
+
+    <material name="mat_fence"
+              rgba="0.08 0.15 0.10 0.28"/>
+
+    <material name="mat_lamp"
+              rgba="0.75 0.75 0.70 1"
+              reflectance="0.25"/>
+
+  </asset>
+
+  <!-- =========================================================
+       默认碰撞类别
+       ========================================================= -->
+  <default>
+
+    <!-- 场地地面 -->
+    <default class="court_surface">
+      <geom
+          contype="1"
+          conaffinity="1"
+          condim="4"
+          friction="0.90 0.005 0.0001"
+          solref="0.01 1"
+          solimp="0.90 0.95 0.001"/>
+    </default>
+
+    <!-- 固定障碍物：网柱、围栏、灯柱 -->
+    <default class="court_obstacle">
+      <geom
+          contype="1"
+          conaffinity="1"
+          condim="4"
+          friction="0.60 0.005 0.0001"
+          solref="0.01 1"
+          solimp="0.90 0.95 0.001"/>
+    </default>
+
+    <!-- 纯视觉物体 -->
+    <default class="court_visual">
+      <geom
+          contype="0"
+          conaffinity="0"/>
+    </default>
+
+    <!-- 白色场地线 -->
+    <default class="court_line">
+      <geom
+          type="box"
+          material="mat_line"
+          contype="0"
+          conaffinity="0"/>
+    </default>
+
+  </default>
+
+  <worldbody>
+
+    <!-- =========================================================
+         灯光
+         ========================================================= -->
+
+    <!-- 环境主灯，防止阴影部分完全变黑 -->
+    <light name="court_fill_light"
+           directional="true"
+           pos="0 0 20"
+           dir="0 0 -1"
+           ambient="0.12 0.12 0.12"
+           diffuse="0.35 0.35 0.35"
+           specular="0.10 0.10 0.10"
+           castshadow="false"/>
+
+    <!-- 四角球场聚光灯 -->
+    <light name="court_light_1"
+           pos="-15 -8 12"
+           dir="15 8 -12"
+           diffuse="0.85 0.85 0.78"
+           specular="0.18 0.18 0.16"
+           ambient="0.02 0.02 0.02"
+           cutoff="55"
+           exponent="6"
+           range="45"
+           attenuation="1 0.01 0.002"
+           castshadow="true"/>
+
+    <light name="court_light_2"
+           pos="-15 8 12"
+           dir="15 -8 -12"
+           diffuse="0.85 0.85 0.78"
+           specular="0.18 0.18 0.16"
+           ambient="0.02 0.02 0.02"
+           cutoff="55"
+           exponent="6"
+           range="45"
+           attenuation="1 0.01 0.002"
+           castshadow="false"/>
+
+    <light name="court_light_3"
+           pos="15 -8 12"
+           dir="-15 8 -12"
+           diffuse="0.85 0.85 0.78"
+           specular="0.18 0.18 0.16"
+           ambient="0.02 0.02 0.02"
+           cutoff="55"
+           exponent="6"
+           range="45"
+           attenuation="1 0.01 0.002"
+           castshadow="false"/>
+
+    <light name="court_light_4"
+           pos="15 8 12"
+           dir="-15 -8 -12"
+           diffuse="0.85 0.85 0.78"
+           specular="0.18 0.18 0.16"
+           ambient="0.02 0.02 0.02"
+           cutoff="55"
+           exponent="6"
+           range="45"
+           attenuation="1 0.01 0.002"
+           castshadow="true"/>
+
+    <!-- =========================================================
+         场地地面
+         完整尺寸：36.58 × 18.28 m
+         box 的 size 是半尺寸
+         地面上表面 z=0
+         ========================================================= -->
+    <geom name="court_ground"
+          class="court_surface"
+          type="box"
+          pos="5 0 -0.05"
+          size="18.29 9.14 0.05"
+          material="mat_court"/>
+
+    <!-- =========================================================
+         双打边界线
+         ========================================================= -->
+
+    <!-- 底线 -->
+    <geom name="baseline_positive"
+          class="court_line"
+          pos="16.885 0 0.002"
+          size="0.025 5.485 0.002"/>
+
+    <geom name="baseline_negative"
+          class="court_line"
+          pos="-6.885 0 0.002"
+          size="0.025 5.485 0.002"/>
+
+    <!-- 双打边线 -->
+    <geom name="doubles_sideline_left"
+          class="court_line"
+          pos="5 5.485 0.002"
+          size="11.885 0.025 0.002"/>
+
+    <geom name="doubles_sideline_right"
+          class="court_line"
+          pos="5 -5.485 0.002"
+          size="11.885 0.025 0.002"/>
+
+    <!-- =========================================================
+         单打边线
+         ========================================================= -->
+    <geom name="singles_sideline_left"
+          class="court_line"
+          pos="5 4.115 0.002"
+          size="11.885 0.025 0.002"/>
+
+    <geom name="singles_sideline_right"
+          class="court_line"
+          pos="5 -4.115 0.002"
+          size="11.885 0.025 0.002"/>
+
+    <!-- =========================================================
+         发球线
+         ========================================================= -->
+    <geom name="service_line_positive"
+          class="court_line"
+          pos="11.40 0 0.002"
+          size="0.025 4.115 0.002"/>
+
+    <geom name="service_line_negative"
+          class="court_line"
+          pos="-1.40 0 0.002"
+          size="0.025 4.115 0.002"/>
+
+    <!-- 中央发球线 -->
+    <geom name="center_service_line"
+          class="court_line"
+          pos="5 0 0.002"
+          size="6.40 0.025 0.002"/>
+
+    <!-- 底线中心标记 -->
+    <geom name="center_mark_positive"
+          class="court_line"
+          pos="16.785 0 0.002"
+          size="0.10 0.025 0.002"/>
+
+    <geom name="center_mark_negative"
+          class="court_line"
+          pos="-6.785 0 0.002"
+          size="0.10 0.025 0.002"/>
+
+    <!-- =========================================================
+         球网
+         ========================================================= -->
+
+    <!-- 球网柱，参与碰撞 -->
+    <geom name="net_post_left"
+          class="court_obstacle"
+          type="cylinder"
+          pos="5 6.399 0.535"
+          size="0.045 0.535"
+          material="mat_post"/>
+
+    <geom name="net_post_right"
+          class="court_obstacle"
+          type="cylinder"
+          pos="5 -6.399 0.535"
+          size="0.045 0.535"
+          material="mat_post"/>
+
+    <!--
+      球网碰撞体。
+      透明但参与碰撞，能够阻挡小车和网球。
+    -->
+    <geom name="net_collision"
+          class="court_obstacle"
+          type="box"
+          pos="5 0 0.50"
+          size="0.025 6.399 0.50"
+          friction="0.20 0.002 0.0001"
+          rgba="0 0 0 0"/>
+
+    <!-- 球网视觉层，不参与碰撞 -->
+    <geom name="net_visual"
+          class="court_visual"
+          type="box"
+          pos="5 0 0.50"
+          size="0.015 6.399 0.50"
+          material="mat_net"/>
+
+    <!-- 球网上方白带 -->
+    <geom name="net_white_band"
+          class="court_visual"
+          type="box"
+          pos="5 0 0.995"
+          size="0.035 6.399 0.025"
+          material="mat_net_band"/>
+
+    <!-- =========================================================
+         外围围栏
+         当前使用半透明 box 近似
+         ========================================================= -->
+
+    <!-- 两侧底部围栏 -->
+    <geom name="back_fence_positive"
+          class="court_obstacle"
+          type="box"
+          pos="23.20 0 2.0"
+          size="0.05 9.10 2.0"
+          material="mat_fence"/>
+
+    <geom name="back_fence_negative"
+          class="court_obstacle"
+          type="box"
+          pos="-13.20 0 2.0"
+          size="0.05 9.10 2.0"
+          material="mat_fence"/>
+
+    <!-- 两侧边部围栏 -->
+    <geom name="side_fence_left"
+          class="court_obstacle"
+          type="box"
+          pos="5 9.10 2.0"
+          size="18.15 0.05 2.0"
+          material="mat_fence"/>
+
+    <geom name="side_fence_right"
+          class="court_obstacle"
+          type="box"
+          pos="5 -9.10 2.0"
+          size="18.15 0.05 2.0"
+          material="mat_fence"/>
+
+    <!-- =========================================================
+         灯柱
+         ========================================================= -->
+
+    <body name="light_pole_1" pos="-10 -8 0">
+      <geom name="light_pole_1_collision"
+            class="court_obstacle"
+            type="cylinder"
+            pos="0 0 6"
+            size="0.10 6"
+            material="mat_post"/>
+
+      <geom name="light_head_1"
+            class="court_visual"
+            type="box"
+            pos="0 0 12"
+            size="0.50 0.22 0.16"
+            material="mat_lamp"/>
+    </body>
+
+    <body name="light_pole_2" pos="-10 8 0">
+      <geom name="light_pole_2_collision"
+            class="court_obstacle"
+            type="cylinder"
+            pos="0 0 6"
+            size="0.10 6"
+            material="mat_post"/>
+
+      <geom name="light_head_2"
+            class="court_visual"
+            type="box"
+            pos="0 0 12"
+            size="0.50 0.22 0.16"
+            material="mat_lamp"/>
+    </body>
+
+    <body name="light_pole_3" pos="20 -8 0">
+      <geom name="light_pole_3_collision"
+            class="court_obstacle"
+            type="cylinder"
+            pos="0 0 6"
+            size="0.10 6"
+            material="mat_post"/>
+
+      <geom name="light_head_3"
+            class="court_visual"
+            type="box"
+            pos="0 0 12"
+            size="0.50 0.22 0.16"
+            material="mat_lamp"/>
+    </body>
+
+    <body name="light_pole_4" pos="20 8 0">
+      <geom name="light_pole_4_collision"
+            class="court_obstacle"
+            type="cylinder"
+            pos="0 0 6"
+            size="0.10 6"
+            material="mat_post"/>
+
+      <geom name="light_head_4"
+            class="court_visual"
+            type="box"
+            pos="0 0 12"
+            size="0.50 0.22 0.16"
+            material="mat_lamp"/>
+    </body>
+
+  </worldbody>
+
+</mujoco>
