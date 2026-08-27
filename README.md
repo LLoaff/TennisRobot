@@ -5,7 +5,6 @@
 [https://github.com/user-attachments/assets/e82b0e4a-18d1-4a08-a6e1-f68eec36a5bb](https://github.com/user-attachments/assets/e82b0e4a-18d1-4a08-a6e1-f68eec36a5bb)
 
 
-
 # 导航寻球演示
 
 https://github.com/user-attachments/assets/f3c52a7a-5bfd-454f-aa0b-cc4489d0782d
@@ -25,8 +24,6 @@ https://github.com/user-attachments/assets/34b452d1-102b-433a-a516-693cfd9b5746
 -> /cmd_vel 与 stretch 控制输出
 -> 底盘与收球机构
 ```
-
-
 
 ## 2. 包结构总览
 | 包路径 | 类型 | 主要作用 |
@@ -221,14 +218,6 @@ ascamera_node
 
 `turn_on_wit_robot` 负责把上层速度命令转换为左右轮目标角速度，并把 MCU 回传的 IMU、左右轮速封装成 `wit_imu_msgs/msg/Imu`。
 
-### 4.3 决策与拾球链路
-```latex
-/tennis_ball/detections + /odom
--> control_pkg 状态机
--> /cmd_vel
--> stretch
-```
-
 状态机主要包含：
 
 | 状态 | 作用 |
@@ -246,7 +235,7 @@ ascamera_node
 3. 靠近到拾球区域后，状态机打开收球机构并完成收球动作。
 4. 完成一次收球后，机器人重新进入原地旋转搜索状态，继续寻找下一个网球。
 
-## 5. 主要 ROS2 接口
+##  主要 ROS2 接口
 | 接口 | 类型 | 发布者 | 订阅者 | 说明 |
 | --- | --- | --- | --- | --- |
 | `/cmd_vel` | `geometry_msgs/msg/Twist` | `control_pkg` / 手动测试 | `turn_on_wit_robot` | 底盘速度命令 |
@@ -259,29 +248,6 @@ ascamera_node
 | `/navigate_to_pose` | `nav2_msgs/action/NavigateToPose` | Nav2 action server | `control_pkg` action client | 导航目标接口，开发中功能 |
 | `/initialpose` | `geometry_msgs/msg/PoseWithCovarianceStamped` | RViz | `jie_ware_ros2` | 初始位姿 |
 
-
-## 6. 常用配置入口
-### 6.1 硬件配置
-文件：`src/turn_on_wit_robot/config/wit_param.yaml`
-
-常用字段：
-
-```yaml
-chassis_serial_port: /dev/wit_controller
-lidar_type: ld19
-x10:
-  lidar_port: /dev/wit_lidar
-camera_mode: astra_pro
-```
-
-客户现场更换串口、雷达或相机时，优先检查该文件和对应 launch 文件：
-
-+ `src/turn_on_wit_robot/launch/wit_lidar.launch.py`
-+ `src/turn_on_wit_robot/launch/wit_camera.launch.py`
-+ `src/depend/ldlidar_ros2/launch/ld19.launch.py`
-
-### 6.2 拾球控制参数
-文件：`src/control_pkg/config/control_param.yaml`
 
 主要参数：
 
@@ -300,45 +266,6 @@ camera_mode: astra_pro
 | `kp_distance/kd_distance` | 前后靠近 PD 参数 |
 
 
-### 6.3 检测模型配置
-文件：
-
-+ `src/ball_detect/ball_detect/detect.py`
-+ `src/ball_detect/setup.py`
-+ `src/ball_detect/model/best.pt`
-
-关键默认值：
-
-```python
-COLOR_TOPIC = "/ascamera_hp60c/camera_publisher/rgb0/image"
-DEPTH_TOPIC = "/ascamera_hp60c/camera_publisher/depth0/image_raw"
-CONF = 0.7
-CLASS_NAME = "tennis-ball"
-```
-
-如果客户替换模型，需要确认：
-
-+ `best.pt` 文件存在并会被 `setup.py` 安装到 share 目录。
-+ 模型类别名与 `CLASS_NAME` 一致。
-+ 相机 topic 与现场实际 topic 一致。
-
-### 6.4 地图与 Nav2 配置
-入口文件：
-
-+ `src/jie_ware_ros2/config/lidar_loc_nav2_launch.yaml`
-+ `src/jie_ware_ros2/config/nav2_lidar_loc_params.yaml`
-+ `src/jie_ware_ros2/maps/`
-
-常用字段：
-
-```yaml
-map: maps/tennis_map3.yaml
-use_sim_time: 'True'
-base_frame: base_link
-odom_frame: odom
-laser_frame: lidar_link
-laser_topic: scan
-use_rviz: 'True'
 ```
 
 建图和导航目前处于开发中，当前交付仅提供功能包和配置入口。实机部署或二次开发时应重点确认 `use_sim_time`。如果现场没有 `/clock`，应使用实时时钟配置，否则 Nav2、TF 或 lifecycle 节点可能表现为已启动但不正常推进。
