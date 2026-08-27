@@ -1,0 +1,7 @@
+<library path="wit_planner">
+ <class name="wit_planner::WitPlanner" type="wit_planner::WitPlanner" base_class_type="nav2_core::Controller">
+  <description>
+	WIT规划器
+  </description>
+ </class>
+</library>

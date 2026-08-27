@@ -1,0 +1,15 @@
+launch_args:
+  namespace: ''
+  map: maps/map.yaml
+  use_sim_time: 'false'
+  autostart: 'True'
+  params_file: config/nav2_lidar_loc_params.yaml
+  use_composition: 'False'
+  use_respawn: 'False'
+  log_level: info
+  base_frame: base_link
+  odom_frame: odom
+  laser_frame: lidar_link
+  laser_topic: scan
+  use_rviz: 'True'
+  rviz_config: rviz/nav2_default_view.rviz

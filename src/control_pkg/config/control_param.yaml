@@ -1,0 +1,19 @@
+control_node:
+  ros__parameters:
+    Detect_mode:
+    Inspection_times: 3.0
+    Detection_times: 3.0
+    Nav_threshold: 0.15
+    Detect_target_size: 43500.0
+    Detect_target_width: 440.0
+    Camera_x: 0.0
+    Camera_y: 0.1
+    Camera_z: 0.19
+    Wheel_radius: 0.0492
+    Wheel_distance: 0.2
+    Out_yaw_vel_max: 3.5
+    Out_distance_vel_max: 0.45
+    kp_yaw: 0.005
+    kd_yaw: 0.001
+    kp_distance: 0.000015
+    kd_distance: 0.0000009
